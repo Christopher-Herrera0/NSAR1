@@ -291,37 +291,3 @@ bool align_to_goal_dual(pros::Distance& sensor_straight, pros::Distance& sensor_
   chassis.pid_wait();
   return true;
 }
-
-void goal_dual_bias_diagnostic() {
-  const int SAMPLES = 30;
-  double sum_a = 0, sum_b = 0, sum_diff = 0;
-  int valid = 0;
-
-  printf("=== goal_dual_bias_diagnostic: robot must be squared to goal NOW ===\n");
-
-  for (int i = 0; i < SAMPLES; i++) {
-    double a = sample_in(goal_distance_toed);
-    double b = sample_in(goal_distance);
-
-    if (a > 0 && b > 0) {
-      double diff = a - b;  // matches a_is_left = true convention; flip if you use false
-      sum_a += a;
-      sum_b += b;
-      sum_diff += diff;
-      valid++;
-      printf("[%2d] a=%.3f  b=%.3f  diff=%.3f\n", i, a, b, diff);
-    } else {
-      printf("[%2d] invalid read (a=%.3f b=%.3f)\n", i, a, b);
-    }
-    pros::delay(50);
-  }
-
-  if (valid < SAMPLES / 2) {
-    printf("=== too many invalid reads (%d/%d) -- check mounting/aim before trusting any number below ===\n",
-           valid, SAMPLES);
-    return;
-  }
-
-  printf("=== AVERAGE a=%.3f  b=%.3f  diff(a-b)=%.3f  <- use this as heading_bias_in ===\n",
-         sum_a / valid, sum_b / valid, sum_diff / valid);
-}
