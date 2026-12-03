@@ -678,7 +678,7 @@ void auton_skills() {
 
   wrist.move_absolute(0, 127);
 
-  chassis.pid_drive_set(13_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(12_in, DRIVE_SPEED, true);
   chassis.pid_wait(); //here
 
   intake.move(127);
