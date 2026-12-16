@@ -56,8 +56,9 @@ void stack_action(){
     //
 
     while (true){
-        if (master.get_digital_new_press(DIGITAL_Y)){
+        if (master.get_digital_new_press(DIGITAL_DOWN)){
             scoring_block = true; // Disables driver controls.
+            printf("Distance %f", banshee_distance.get_distance());
             if (goal_distance.get_distance() > 1000){
                 master.rumble("_._"); // Tells driver that stack is not in range.
                 scoring_block = false; // Enables driver controls.
@@ -65,12 +66,17 @@ void stack_action(){
             } else {
                 double distanceTargetError = (goal_distance.get_distance() - approachDistance); // Used to automate the robot's ideal approach to stack.
                 wrist.move_absolute(800, 127); // Perfectly horizontal banshee position.
+                if (wrist.get_position() <= 800){
+                    pros::delay(10);
+                }
 
                 // Approaching stack...
+                printf("Approaching...");
                 chassis.pid_drive_set((distanceTargetError * castingDoubleMM), 127); 
                 chassis.pid_wait();
 
                 // Raising lift...
+                printf("Raising...");
                 double bansheeReading = banshee_distance.get_distance(); // Gets current distance between banshee and stack
                 lift.move(127); // Reverse if necessary, not sure if pos or neg 127 makes lift go up.
                 while (!(banshee_distance.get_distance() >= bansheeReading - 10) && !(banshee_distance.get_distance() <= bansheeReading + 10)){
@@ -86,6 +92,7 @@ void stack_action(){
                 chassis.pid_wait();
                 
                 // Scoring motion
+                printf("Scoring...");
                 lift.move_relative((-1 * pincupHeight), 127); // Lowers lift over stack.
                 pros::delay(100); // Gives time to settle
                 claw.move(-127); // Spit out pincup
@@ -97,6 +104,7 @@ void stack_action(){
                 chassis.pid_wait();
 
                 // Cascade Reset Function Code
+                printf("Reseting Cascade...");
                 lift.move_absolute(0, 127);
                 wrist.move_absolute(0, 70);
                 int timeout = 0;
@@ -107,8 +115,10 @@ void stack_action(){
                 }
 
                 scoring_block = false; // Enable driver controls
+                printf("Done.");
             }
         }
+        pros::delay(10);
     }
 }
 

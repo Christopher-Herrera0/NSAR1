@@ -24,4 +24,4 @@ inline pros::Distance right_distance(6);
 inline pros::Distance back_distance(10);
 // These distance sensors are for other functions.
 inline pros::Distance goal_distance(16);
-inline pros::Distance banshee_distance(15);
+inline pros::Distance banshee_distance(13);
