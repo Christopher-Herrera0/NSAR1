@@ -51,9 +51,8 @@ void default_constants() {
 }
 
 void proto_match_right_auton() {
-  // move the robot back and forth to hit the rollers to the right position
   wrist.tare_position();
-
+ 
   chassis.pid_drive_set(-2_in, 127, false);
   pros::delay(200);
   chassis.pid_drive_set(8_in, 127, false);
@@ -62,76 +61,97 @@ void proto_match_right_auton() {
   pros::delay(400);
   chassis.pid_drive_set(8_in, 127, false);
   pros::delay(400);
-
-  //resets sensors
-  chassis.drive_mode_set(ez::DISABLE);
-  chassis.drive_imu_reset();
-  chassis.drive_sensor_reset();
-  chassis.pid_targets_reset();
-  pros::delay(50);
-
-  //moves the wrist into position while swinging into the alliance goal
-  wrist.move_absolute(1080, 127);
-
-  chassis.pid_swing_set(ez::RIGHT_SWING, 90_deg, 110, 14);
+ 
+  wrist.move_absolute(1000, 127);
+ 
+  chassis.pid_swing_set(ez::RIGHT_SWING, 90_deg, 110, 12);
   chassis.pid_wait_quick();
-
-  //drives into the alliance goal;
-  drive_to_distance_rear(&goal_distance, 3.0, 110); 
-
-  // rotates the claw to drop the pin into the alliance goal
+ 
+  chassis.pid_drive_set(-4_in, 127, false);
+  chassis.pid_wait_quick();
+ 
   claw.move(-40);
-  pros::delay(800);
+  pros::delay(300);
   claw.move(0);
-
-  //used to drive away from the alliance goal to the perfect amount for the turn
+ 
   drive_to_distance_rear(&goal_distance, 6.5, 110);
 
-  // turns to face the first pin and cup
-  //moves the wrist  while driving twords the pin and cup
-  chassis.pid_turn_set(34_deg, TURN_SPEED);
+  chassis.pid_turn_set(34_deg, 127);
+  chassis.pid_wait_quick();
+ 
   wrist.move_absolute(1500, 127);
-  chassis.pid_wait();
+ 
+  chassis.pid_drive_set(-15.5_in, 127, true);
+  chassis.pid_wait_quick();
 
-  drive_to_pickup(goal_distance, 2.0, 19.0, 127, true);
-/*
-  chassis.pid_drive_set(-15_in, DRIVE_SPEED, true);
-  chassis.pid_wait();
-*/
-  //rotates the claw to pick up the pin and cup while lowering the calw and waiting and then picking it pack up with the pin and cup
   claw.move(127);
   wrist.move_absolute(0, 127);
-  pros::delay(1000);
-  wrist.move_absolute(1150, 127);
-  
-  //turns twords the alliance goal
-  // lifts the lift to be able to score on the alliance goal
-  chassis.pid_turn_set(166_deg, TURN_SPEED);
-  chassis.pid_wait();
-  
+  pros::delay(600);
+  wrist.move_absolute(1050, 127);
+ 
+  chassis.pid_turn_set(158_deg, 127);
+  chassis.pid_wait_quick();
+ 
   lift.move(-127);
-  pros::delay(500);
-  lift.move(0);
-/*
-  // uses the goal distance sensor to move to the exact distance needed to score the pin and cup
-  drive_to_distance_rear(&goal_distance, 7.0, 110);
-  align_to_goal_dual(goal_distance, goal_distance_toed, 5.0, 5.0 ,false, TURN_SPEED, -2.301);
-  
-  //lowers the lift to score the pin and cup
-  lift.move(127);
   pros::delay(450);
   lift.move(0);
-  
-  // drops the pin and cup while moving the lift up and backing away from the alliance goal
+
+  drive_to_distance_rear(&goal_distance, 5.5, 127);
+ 
+  lift.move(127);
+  pros::delay(150);
+  lift.move(0);
+ 
   claw.move(-127);
 
+  uint32_t t_lift = pros::millis();
   lift.move(-127);
-  pros::delay(700);
+  pros::delay(300);
   lift.move(0);
 
-  chassis.pid_drive_set(10_in, 127, false);
-  chassis.pid_wait();
-*/
+  chassis.pid_drive_set(10_in, 127, true);
+  chassis.pid_wait_quick();
+  claw.move(0);
+
+  lift.move_absolute(0, 127);
+  
+  chassis.pid_turn_set(122_deg, 127);
+  chassis.pid_wait_quick();
+ 
+  chassis.pid_drive_set(-20.5_in, 127, true);
+  chassis.pid_wait_until(-10_in);
+  wrist.move_absolute(1500, 127);
+  chassis.pid_wait_quick();
+ 
+  claw.move(127);
+  wrist.move_absolute(500, 127);
+ 
+  chassis.pid_drive_set(-3.5_in, 127, false);
+  chassis.pid_wait_quick();
+ 
+  wrist.move_absolute(0, 127);
+  pros::delay(500);
+  wrist.move_absolute(1160, 127);
+ 
+  chassis.pid_turn_set(-108_deg, 127);
+  chassis.pid_wait_quick();
+ 
+  lift.move(-127);
+  pros::delay(900);
+  lift.move(0);
+ 
+  drive_to_distance_rear(&goal_distance, 7.0, 127);
+ 
+  lift.move(127);
+  pros::delay(150);
+  lift.move(0);
+
+  claw.move(-127);
+  lift.move(-127);
+  pros::delay(400);
+
+  chassis.pid_drive_set(5_in, 127, true);
+  chassis.pid_wait_quick();
 }
 
 void proto_skills_auton() {
@@ -145,198 +165,97 @@ void proto_skills_auton() {
   pros::delay(400);
   chassis.pid_drive_set(8_in, 127, false);
   pros::delay(400);
-
-  chassis.drive_mode_set(ez::DISABLE);
-  chassis.drive_imu_reset();
-  chassis.drive_sensor_reset();
-  chassis.pid_targets_reset();
-  pros::delay(50);
  
-  wrist.move_absolute(1080, 127);
+  wrist.move_absolute(1000, 127);
  
-  chassis.pid_swing_set(ez::RIGHT_SWING, 90_deg, 110, 12);
+  chassis.pid_swing_set(ez::LEFT_SWING, -90_deg, 110, 12);
   chassis.pid_wait_quick();
  
-  chassis.pid_drive_set(-3_in, 127, false);
-  chassis.pid_wait();
+  chassis.pid_drive_set(-4_in, 127, false);
+  chassis.pid_wait_quick();
  
   claw.move(-40);
-  pros::delay(800);
+  pros::delay(300);
   claw.move(0);
  
   drive_to_distance_rear(&goal_distance, 6.5, 110);
 
-  chassis.pid_turn_set(34_deg, TURN_SPEED);
-  chassis.pid_wait();
+  chassis.pid_turn_set(-34_deg, 127);
+  chassis.pid_wait_quick();
  
   wrist.move_absolute(1500, 127);
  
-  chassis.pid_drive_set(-15.5_in, DRIVE_SPEED, true);
-  chassis.pid_wait();
+  chassis.pid_drive_set(-15.5_in, 127, true);
+  chassis.pid_wait_quick();
 
   claw.move(127);
   wrist.move_absolute(0, 127);
-  pros::delay(1000);
+  pros::delay(600);
   wrist.move_absolute(1050, 127);
  
-  chassis.pid_turn_set(158_deg, TURN_SPEED);
-  chassis.pid_wait();
+  chassis.pid_turn_set(-158_deg, 127);
+  chassis.pid_wait_quick();
  
   lift.move(-127);
-  pros::delay(600);
+  pros::delay(450);
   lift.move(0);
 
-  drive_to_distance_rear(&goal_distance, 6.5, 110);
+  drive_to_distance_rear(&goal_distance, 5.5, 127);
  
   lift.move(127);
-  pros::delay(350);
+  pros::delay(150);
   lift.move(0);
  
   claw.move(-127);
-  pros::delay(300);
 
   uint32_t t_lift = pros::millis();
   lift.move(-127);
-  pros::delay(150);
+  pros::delay(300);
   lift.move(0);
 
-  chassis.pid_drive_set(10_in, DRIVE_SPEED, true);
-  chassis.pid_wait();
+  chassis.pid_drive_set(10_in, 127, true);
+  chassis.pid_wait_quick();
   claw.move(0);
 
   lift.move_absolute(0, 127);
   
-  chassis.pid_turn_set(120_deg, TURN_SPEED);
-  chassis.pid_wait();
-
-  pros::delay(300);
+  chassis.pid_turn_set(-122_deg, 127);
+  chassis.pid_wait_quick();
  
-  chassis.pid_drive_set(-20.5_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(-20.5_in, 127, true);
   chassis.pid_wait_until(-10_in);
   wrist.move_absolute(1500, 127);
-  chassis.pid_wait();
+  chassis.pid_wait_quick();
  
   claw.move(127);
   wrist.move_absolute(500, 127);
  
-  chassis.pid_drive_set(-3.5_in, DRIVE_SPEED, false);
-  chassis.pid_wait();
+  chassis.pid_drive_set(-3.5_in, 127, false);
+  chassis.pid_wait_quick();
  
   wrist.move_absolute(0, 127);
-  pros::delay(800);
+  pros::delay(500);
   wrist.move_absolute(1160, 127);
  
-  chassis.pid_turn_set(-112_deg, TURN_SPEED);
-  chassis.pid_wait();
+  chassis.pid_turn_set(-108_deg, 127);
+  chassis.pid_wait_quick();
  
   lift.move(-127);
-  pros::delay(550);
-  lift.move(0);
-
-  lift.move(-127);
-  pros::delay(580);
+  pros::delay(900);
   lift.move(0);
  
-  drive_to_distance_rear(&goal_distance, 7.0, 110);
+  drive_to_distance_rear(&goal_distance, 7.0, 127);
  
   lift.move(127);
-  pros::delay(400);
+  pros::delay(150);
   lift.move(0);
 
   claw.move(-127);
-  t_lift = pros::millis();
   lift.move(-127);
   pros::delay(400);
 
-  lift.move_absolute(0, 127);
-  pros::delay(100);
-  chassis.pid_drive_set(23_in, DRIVE_SPEED, true);
-  chassis.pid_wait();
-  wait_until_ms(t_lift, 100);
-  lift.move(0);
-  pros::delay(200);
-
-  chassis.pid_turn_set(0, TURN_SPEED);
-  chassis.pid_wait();
-
-  chassis.pid_drive_set(15_in, DRIVE_SPEED, true);
-  chassis.pid_wait();
-
-  wrist.move_absolute(0, 127);
-
-  intake.move(127);
-  claw.move(127);
-
-  pros::delay(2000);
-
-  chassis.pid_drive_set(-10_in, DRIVE_SPEED, true);
-  chassis.pid_wait();
-
-  wrist.move_absolute(1160, 127);
-
-  chassis.pid_turn_set(-90, TURN_SPEED);
-  chassis.pid_wait();
-
-  uint32_t t_lift_2 = pros::millis();
-  lift.move(-127);
-  pros::delay(200);
-  drive_to_distance_rear(&goal_distance, 7.0, 127);  
-  wait_until_ms(t_lift_2, 400);
-  lift.move(0);
-
-  lift.move(127);
-  pros::delay(100);
-  lift.move(0);
-
-  claw.move(-127);
-
-  lift.move(-127);
-  pros::delay(250);
-  lift.move(0);
-
-  chassis.pid_drive_set(-14_in, DRIVE_SPEED, true);
-  chassis.pid_wait_until(-7_in);
-  lift.move_absolute(0, 127);
-  chassis.pid_wait();
-
-  chassis.pid_turn_set(0, TURN_SPEED);
-  chassis.pid_wait();
-
-  wrist.move_absolute(0, 127);
-
-  chassis.pid_drive_set(15_in, DRIVE_SPEED, true);
-  chassis.pid_wait();
-
-  intake.move(127);
-  claw.move(127);
-
-  pros::delay(1500);
-
-  chassis.pid_drive_set(-8_in, DRIVE_SPEED, false);
-  pros::delay(50);
-
-  chassis.pid_drive_set(-15_in, DRIVE_SPEED, true);
-  chassis.pid_wait();
-
-  chassis.pid_turn_set(-90, TURN_SPEED);
-  chassis.pid_wait();
-
-  chassis.pid_drive_set(-10_in, DRIVE_SPEED, true);
-  chassis.pid_wait();
-
-  chassis.pid_turn_set(-40_deg, TURN_SPEED);
-  chassis.pid_wait();
-
-  wrist.move_absolute(2000, 127);
- 
-  chassis.pid_drive_set(-40_in, DRIVE_SPEED, true);
-  chassis.pid_wait();
-
-  wrist.move_absolute(0, 127);
-
-  claw.move(-127);
-
-  wrist.move_absolute(1500, 127);
+  chassis.pid_drive_set(5_in, 127, true);
+  chassis.pid_wait_quick();
 
 }
 
@@ -366,12 +285,12 @@ void match_right_auton() {
   chassis.pid_targets_reset();
   pros::delay(50);
  
-  wrist.move_absolute(1080, 127);
+  wrist.move_absolute(1000, 127);
  
   chassis.pid_swing_set(ez::RIGHT_SWING, 90_deg, 110, 12);
   chassis.pid_wait_quick();
  
-  chassis.pid_drive_set(-3_in, 127, false);
+  chassis.pid_drive_set(-4_in, 127, false);
   chassis.pid_wait();
  
   claw.move(-40);
@@ -400,23 +319,68 @@ void match_right_auton() {
   pros::delay(600);
   lift.move(0);
 
-  drive_to_distance_rear(&goal_distance, 6.5, 110);
+  drive_to_distance_rear(&goal_distance, 5.5, 110);
  
   lift.move(127);
   pros::delay(350);
   lift.move(0);
  
   claw.move(-127);
-  pros::delay(300);
 
   uint32_t t_lift = pros::millis();
   lift.move(-127);
-  pros::delay(200);
+  pros::delay(600);
+  lift.move(0);
+
   chassis.pid_drive_set(10_in, DRIVE_SPEED, true);
   chassis.pid_wait();
-  wait_until_ms(t_lift, 100);
-  lift.move(0);
   claw.move(0);
+
+  lift.move_absolute(0, 127);
+  
+  chassis.pid_turn_set(120_deg, TURN_SPEED);
+  chassis.pid_wait();
+
+  pros::delay(300);
+ 
+  chassis.pid_drive_set(-20.5_in, DRIVE_SPEED, true);
+  chassis.pid_wait_until(-10_in);
+  wrist.move_absolute(1500, 127);
+  chassis.pid_wait();
+ 
+  claw.move(127);
+  wrist.move_absolute(500, 127);
+ 
+  chassis.pid_drive_set(-3.5_in, DRIVE_SPEED, false);
+  chassis.pid_wait();
+ 
+  wrist.move_absolute(0, 127);
+  pros::delay(800);
+  wrist.move_absolute(1160, 127);
+ 
+  chassis.pid_turn_set(-108_deg, TURN_SPEED);
+  chassis.pid_wait();
+ 
+  lift.move(-127);
+  pros::delay(550);
+  lift.move(0);
+
+  lift.move(-127);
+  pros::delay(580);
+  lift.move(0);
+ 
+  drive_to_distance_rear(&goal_distance, 7.0, 110);
+ 
+  lift.move(127);
+  pros::delay(400);
+  lift.move(0);
+
+  claw.move(-127);
+  lift.move(-127);
+  pros::delay(400);
+
+  chassis.pid_drive_set(5_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
 }
 
 void match_left_auton() {
