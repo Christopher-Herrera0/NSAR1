@@ -53,16 +53,23 @@ void stack_action(){
     double approachDistance = (scoringDistance + wristLength); // Distance the robot needs to be in order for lift to rise without hitting stack in milimeters.
     double pincupHeight = 0; // Distance lift needs to raise to clear stack in revolutions.
     okapi::QLength castingDoubleMM = 1_mm; // Used for converting double into okapi units. Constant.
+    int stackActionTimer = 0;
     //
 
     while (true){
+        pros::delay(10);
+        stackActionTimer++;
+        if (stackActionTimer % 500 == 0){
+            printf("Waiting for input. ");
+            printf("Idle Distance: %d\n", goal_distance.get_distance());
+        }
         if (master.get_digital_new_press(DIGITAL_DOWN)){
             scoring_block = true; // Disables driver controls.
-            printf("Distance %f", banshee_distance.get_distance());
-            if (goal_distance.get_distance() > 1000){
+            printf("Distance %d\n", goal_distance.get_distance());
+            if ((goal_distance.get_distance() > 1000) || (goal_distance.get_distance() == 0)){
                 master.rumble("_._"); // Tells driver that stack is not in range.
                 scoring_block = false; // Enables driver controls.
-                break;
+                printf("Not close enough...\n");
             } else {
                 double distanceTargetError = (goal_distance.get_distance() - approachDistance); // Used to automate the robot's ideal approach to stack.
                 wrist.move_absolute(800, 127); // Perfectly horizontal banshee position.
@@ -71,12 +78,12 @@ void stack_action(){
                 }
 
                 // Approaching stack...
-                printf("Approaching...");
+                printf("Approaching...\n");
                 chassis.pid_drive_set((distanceTargetError * castingDoubleMM), 127); 
                 chassis.pid_wait();
 
                 // Raising lift...
-                printf("Raising...");
+                printf("Raising...\n");
                 double bansheeReading = banshee_distance.get_distance(); // Gets current distance between banshee and stack
                 lift.move(127); // Reverse if necessary, not sure if pos or neg 127 makes lift go up.
                 while (!(banshee_distance.get_distance() >= bansheeReading - 10) && !(banshee_distance.get_distance() <= bansheeReading + 10)){
@@ -96,7 +103,7 @@ void stack_action(){
                 chassis.pid_wait();
                 
                 // Scoring motion
-                printf("Scoring...");
+                printf("Scoring...\n");
                 lift.move_relative((-1 * pincupHeight), 127); // Lowers lift over stack.
                 while (!(lift.get_position() >= (-1 * pincupHeight) - 10) && !(lift.get_position() <= (-1 * pincupHeight) + 10)){
                     pros::delay(10);
@@ -118,7 +125,7 @@ void stack_action(){
                 chassis.pid_wait();
 
                 // Cascade Reset Function Code
-                printf("Reseting Cascade...");
+                printf("Reseting Cascade...\n");
                 lift.move_absolute(0, 127);
                 while (!(lift.get_position() >= -10) && !(lift.get_position() <= 10)){
                     pros::delay(10);
@@ -130,10 +137,9 @@ void stack_action(){
                 
 
                 scoring_block = false; // Enable driver controls
-                printf("Done.");
+                printf("Done.\n");
             }
         }
-        pros::delay(10);
     }
 }
 
