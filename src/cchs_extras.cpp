@@ -85,7 +85,11 @@ void stack_action(){
                     pros::delay(10);
                 }
                 lift.move(0); 
+                double currentPosition = lift.get_position();
                 lift.move_relative(pincupHeight, 127); // Raises lift to clear stack
+                while (!(lift.get_position() >= currentPosition - 10) && !(lift.get_position() <= currentPosition + 10)){
+                    pros::delay(10);
+                }
 
                 // Getting pin-cup over stack...
                 chassis.pid_drive_set((wristLength * castingDoubleMM), 60);
@@ -94,25 +98,36 @@ void stack_action(){
                 // Scoring motion
                 printf("Scoring...");
                 lift.move_relative((-1 * pincupHeight), 127); // Lowers lift over stack.
+                while (!(lift.get_position() >= (-1 * pincupHeight) - 10) && !(lift.get_position() <= (-1 * pincupHeight) + 10)){
+                    pros::delay(10);
+                }
                 pros::delay(100); // Gives time to settle
                 claw.move(-127); // Spit out pincup
                 wrist.move_absolute(2000, 127); // Raises banshee to clear stacked pincup.
+                while (!(wrist.get_position() >= 1990) && !(wrist.get_position() <= 2010)){
+                    pros::delay(10);
+                }
+                currentPosition = lift.get_position();
                 lift.move_relative(pincupHeight, 127); // Raises lift to clear stack.
+                while(!(lift.get_position() >= pincupHeight - 10) && !(lift.get_position() <= pincupHeight + 10)){
+                    pros::delay(10);
+                }
                 claw.move(0); // Stop spinning
-                pros::delay(500); // Gives time to settle
+                pros::delay(100); // Gives time to settle
                 chassis.pid_drive_set((-1 * (wristLength * castingDoubleMM)), 60); // Brings robot away from stack to lower lift
                 chassis.pid_wait();
 
                 // Cascade Reset Function Code
                 printf("Reseting Cascade...");
                 lift.move_absolute(0, 127);
-                wrist.move_absolute(0, 70);
-                int timeout = 0;
-                while (!((lift.get_position() < 5) && (lift.get_position() > -5) &&
-                         (wrist.get_position() < 5) && (wrist.get_position() > -5)) && timeout < 1500) {
-                pros::delay(2);
-                timeout++;
+                while (!(lift.get_position() >= -10) && !(lift.get_position() <= 10)){
+                    pros::delay(10);
                 }
+                wrist.move_absolute(0, 70);
+                while (!(wrist.get_position() >= -10) && !(wrist.get_position() <= 10)){
+                    pros::delay(10);
+                }
+                
 
                 scoring_block = false; // Enable driver controls
                 printf("Done.");
