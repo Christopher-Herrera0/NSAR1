@@ -66,7 +66,7 @@ void stack_action(){
             } else {
                 double distanceTargetError = (goal_distance.get_distance() - approachDistance); // Used to automate the robot's ideal approach to stack.
                 wrist.move_absolute(800, 127); // Perfectly horizontal banshee position.
-                if (wrist.get_position() <= 800){
+                if (!(wrist.get_position() >= 790) && !(wrist.get_position() <= 810)){
                     pros::delay(10);
                 }
 
