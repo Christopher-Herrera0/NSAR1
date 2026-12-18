@@ -67,7 +67,7 @@ void stack_action(){
             scoring_block = true; // Disables driver controls.
             printf("Distance %d\n", goal_distance.get_distance());
             if ((goal_distance.get_distance() > 1000) || (goal_distance.get_distance() == 0)){
-                master.rumble("_._"); // Tells driver that stack is not in range.
+                master.rumble(".-."); // Tells driver that stack is not in range.
                 scoring_block = false; // Enables driver controls.
                 printf("Not close enough...\n");
             } else {
