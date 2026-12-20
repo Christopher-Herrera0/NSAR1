@@ -2,6 +2,7 @@
 
 void default_constants();
 
+void old_left_match();
 void team_solo_win_point();
 void proto_skills_auton();
 void proto_match_right_auton();
