@@ -30,7 +30,6 @@ void brain_log(){
 
     while(true){
         //std::cout << "Efficiency: " << intake.get_efficiency() << std::endl;
-
         pros::delay(5000);
     }
 }
@@ -51,8 +50,10 @@ void stack_action(){
     double scoringDistance = 400; // Ideal distance from goal to score in milimeters.
     double wristLength = 400; // Distance of banshee edge furthest from wrist joint in milimeters
     double approachDistance = (scoringDistance + wristLength); // Distance the robot needs to be in order for lift to rise without hitting stack in milimeters.
-    double pincupHeight = 0; // Distance lift needs to raise to clear stack in revolutions.
-    okapi::QLength castingDoubleMM = 1_mm; // Used for converting double into okapi units. Constant.
+    double pincupHeight = 50; // Distance lift needs to raise to clear stack in revolutions.
+    //okapi::QLength castingDoubleMM = 1_mm; // Used for converting double into okapi units. Constant.
+    double mmInch = 0.0392701;
+    double distanceTargetError = 0;
     int stackActionTimer = 0;
     //
 
@@ -71,15 +72,15 @@ void stack_action(){
                 scoring_block = false; // Enables driver controls.
                 printf("Not close enough...\n");
             } else {
-                double distanceTargetError = (goal_distance.get_distance() - approachDistance); // Used to automate the robot's ideal approach to stack.
+                distanceTargetError = (goal_distance.get_distance() - approachDistance); // Used to automate the robot's ideal approach to stack.
                 wrist.move_absolute(800, 127); // Perfectly horizontal banshee position.
                 if (!(wrist.get_position() >= 790) && !(wrist.get_position() <= 810)){
                     pros::delay(10);
                 }
-
+                
                 // Approaching stack...
                 printf("Approaching...\n");
-                chassis.pid_drive_set((distanceTargetError * castingDoubleMM), 127); 
+                chassis.pid_drive_set((distanceTargetError * mmInch), 127); 
                 chassis.pid_wait();
 
                 // Raising lift...
@@ -99,7 +100,7 @@ void stack_action(){
                 }
 
                 // Getting pin-cup over stack...
-                chassis.pid_drive_set((wristLength * castingDoubleMM), 60);
+                chassis.pid_drive_set((wristLength * mmInch), 60);
                 chassis.pid_wait();
                 
                 // Scoring motion
@@ -121,7 +122,7 @@ void stack_action(){
                 }
                 claw.move(0); // Stop spinning
                 pros::delay(100); // Gives time to settle
-                chassis.pid_drive_set((-1 * (wristLength * castingDoubleMM)), 60); // Brings robot away from stack to lower lift
+                chassis.pid_drive_set((-1 * (wristLength * mmInch)), 60); // Brings robot away from stack to lower lift
                 chassis.pid_wait();
 
                 // Cascade Reset Function Code
