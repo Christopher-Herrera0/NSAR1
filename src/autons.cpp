@@ -333,7 +333,7 @@ void proto_skills_auton() {
 
   claw.move(-127);
   lift.move(-127);
-  pros::delay(400);
+  pros::delay(200);
 
   chassis.pid_drive_set(5_in, 127, true);
   chassis.pid_wait_quick();
@@ -349,7 +349,7 @@ void proto_skills_auton() {
   chassis.pid_turn_set(2, TURN_SPEED);
   chassis.pid_wait();
 
-  drive_to_distance(&front_distance, 6.0, DRIVE_SPEED);
+  drive_to_distance(&front_distance, 7.0, DRIVE_SPEED);
 /*
   chassis.pid_drive_set(19_in, DRIVE_SPEED, true);
   chassis.pid_wait();
@@ -371,7 +371,7 @@ void proto_skills_auton() {
 
   pros::delay(1000);
 
-  drive_to_distance(&front_distance, 15.0, DRIVE_SPEED);
+  drive_to_stop(&left_distance, 50.0, 50, true, 13.0, 2000, 0);
 /*
   chassis.pid_drive_set(-8.5_in, DRIVE_SPEED, true);
   chassis.pid_wait();
@@ -413,7 +413,7 @@ void proto_skills_auton() {
 
   wrist.move_absolute(0, 127);
 
-  drive_to_distance(&front_distance, 6.0, DRIVE_SPEED);
+  drive_to_distance(&front_distance, 7.0, DRIVE_SPEED);
 /*
   chassis.pid_drive_set(11_in, DRIVE_SPEED, true);
   chassis.pid_wait();
@@ -433,7 +433,7 @@ void proto_skills_auton() {
 
   pros::delay(1000);
 
-  drive_to_distance(&front_distance, 15.0, DRIVE_SPEED);
+  drive_to_stop(&left_distance, 50.0, 50, true, 13.0, 2000, 0);
 /*
   chassis.pid_drive_set(-9.5_in, DRIVE_SPEED, true);
   chassis.pid_wait();

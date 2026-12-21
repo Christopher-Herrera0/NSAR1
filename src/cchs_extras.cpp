@@ -143,6 +143,114 @@ void drive_to_distance_rear(pros::Distance* s, double target_in, int max_speed) 
   if (s) drive_to_distance_impl(*s, target_in, max_speed, true);
 }
 
+bool drive_to_stop(pros::Distance* s, double detect_in, int speed, bool reverse,
+                   double max_travel_in, int timeout_ms, double extra_in) {
+  if (!s) { printf("drive_to_stop: null sensor pointer!\n"); return false; }
+
+  chassis.drive_mode_set(ez::DISABLE);
+  const auto prev_brake = chassis.drive_brake_get();
+  chassis.drive_brake_set(MOTOR_BRAKE_HOLD);
+
+  const int dir = reverse ? -1 : 1;
+  const uint32_t start = pros::millis();
+  const double start_l = chassis.drive_sensor_left();
+  const double start_r = chassis.drive_sensor_right();
+
+  auto traveled = [&]() {
+    return std::abs(((chassis.drive_sensor_left() - start_l) +
+                     (chassis.drive_sensor_right() - start_r)) / 2.0);
+  };
+
+  const double FAR = 999.0;       // stand-in for "nothing seen" so the median still works
+  double w[3] = {FAR, FAR, FAR};  // rolling window of the last 3 samples
+  int n = 0;
+
+  bool found = false;
+  double at_detect = 0.0;
+
+  // Diagnostics
+  int loop_count = 0;
+  int valid_count = 0, invalid_count = 0;
+  double min_raw_in = 9999.0;     // closest raw reading (unfiltered)
+  double min_med = 9999.0;        // closest median reading
+  const char* exit_reason = "timeout";
+
+  printf("drive_to_stop: START detect_in=%.2f speed=%d reverse=%d cap=%.1f timeout=%d\n",
+         detect_in, speed, reverse, max_travel_in, timeout_ms);
+
+  while (pros::millis() - start < static_cast<uint32_t>(timeout_ms)) {
+    if (traveled() >= max_travel_in) {
+      exit_reason = "max_travel cap";
+      break;
+    }
+
+    // Raw values straight from the sensor
+    int32_t raw_mm = s->get();
+    int32_t conf = s->get_confidence();
+    int32_t size = s->get_object_size();
+    double raw_in = (raw_mm == PROS_ERR) ? -1.0 : raw_mm / 25.4;
+
+    // Filtered sample: -1 means rejected (error, >=2000mm, or low confidence)
+    double d = sample_in(*s);
+    if (d > 0) {
+      valid_count++;
+      if (d < min_raw_in) min_raw_in = d;
+    } else {
+      invalid_count++;
+    }
+
+    // Push into the rolling window (rejected samples count as FAR)
+    w[n % 3] = (d > 0) ? d : FAR;
+    n++;
+    double med = med3(w[0], w[1], w[2]);
+    if (med < min_med) min_med = med;
+
+    bool inside = (med <= detect_in);
+
+    // Print EVERY loop: raw, confidence, size, filtered sample, median
+    printf("t=%lu raw=%dmm(%.1fin) conf=%d size=%d d=%.2f med=%.2f %s traveled=%.2f\n",
+           (unsigned long)(pros::millis() - start), (int)raw_mm, raw_in, (int)conf,
+           (int)size, d, med, inside ? "INSIDE" : "outside", traveled());
+    loop_count++;
+
+    // Median of 3: needs 2 of the last 3 samples inside the threshold
+    if (inside) {
+      found = true;
+      at_detect = traveled();
+      exit_reason = "tower detected";
+      printf("drive_to_stop: >>> TOWER DETECTED med=%.2f traveled=%.2f\n", med, at_detect);
+      break;
+    }
+
+    chassis.drive_set(dir * speed, dir * speed);
+    pros::delay(20);
+  }
+
+  chassis.drive_set(0, 0);
+  pros::delay(150);
+
+  printf("drive_to_stop: STOP reason=%s found=%d loops=%d valid=%d invalid=%d "
+         "min_sample=%.2f min_med=%.2f traveled=%.2f\n",
+         exit_reason, found, loop_count, valid_count, invalid_count,
+         min_raw_in > 9000 ? -1.0 : min_raw_in, min_med > 9000 ? -1.0 : min_med, traveled());
+
+  if (found) {
+    double overshoot = traveled() - at_detect;
+    printf("drive_to_stop: detected at %.2f, settled at %.2f, overshoot=%.2f\n",
+           at_detect, traveled(), overshoot);
+
+    double correction = overshoot - extra_in;
+    if (std::abs(correction) > 0.25) {
+      printf("drive_to_stop: correcting by %.2f in\n", correction);
+      chassis.pid_drive_set(-dir * correction * okapi::inch, 60, true);
+      chassis.pid_wait();
+    }
+  }
+
+  chassis.drive_brake_set(prev_brake);
+  return found;
+}
+
 void wait_until_ms(uint32_t t0, uint32_t ms) {
   uint32_t elapsed = pros::millis() - t0;
   if (elapsed < ms) pros::delay(ms - elapsed);
