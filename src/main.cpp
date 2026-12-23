@@ -73,12 +73,12 @@ void initialize() {
 
   // Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
-      {"prototype skills auton\n\n Performs the prototype skills auton", proto_skills_auton},
       {"Skills Auton\n\n Performs the auton for skills", auton_skills},
       {"Left Side auton\n\n Performs the auton on the Left side", match_left_auton},
       {"Right Side auton\n\n Performs the auton on the right side", match_right_auton},
       {"solo win point\n\n for teammate", team_solo_win_point},
       {"Old match left\n\n Performs the old match left", old_left_match},
+      {"prototype skills auton\n\n Performs the prototype skills auton", proto_skills_auton},
       {"prototype auton\n\n echo", proto_match_right_auton},
       {"Turn\n\nTurn 3 times.", turn_example},
       {"Testing Odom\n\n echo", learning_pure},
