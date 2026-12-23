@@ -184,3 +184,15 @@ int distanceCheck(pros::Distance distance_sensor1, pros::Distance distance_senso
 
     return error1, error2;
 }
+
+void diagnostics_logs(){
+    /*
+    What is being checked for:
+        Motor heat
+        Motor efficiency
+        Motor velocity
+        IMU heading
+        Distance sensor readings
+        Motor current
+    */
+}

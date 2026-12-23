@@ -9,4 +9,4 @@ extern volatile bool intake_jammed;
 extern volatile bool scoring_block;
 int distanceCheck(pros::Distance distance_sensor1, pros::Distance distance_sensor2, 
                         okapi::QLength targetDistance1, okapi::QLength targetDistance2);
-
+void diagnostics_logs();
