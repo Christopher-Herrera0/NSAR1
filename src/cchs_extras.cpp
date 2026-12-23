@@ -58,13 +58,13 @@ void stack_action(){
     //
 
     while (true){
-        pros::delay(10);
+        
         stackActionTimer++;
         if (stackActionTimer % 500 == 0){
             printf("Waiting for input. ");
             printf("Idle Distance: %d\n", goal_distance.get_distance());
         }
-        if (master.get_digital_new_press(DIGITAL_DOWN)){
+        if (master.get_digital_new_release(DIGITAL_DOWN)){
             scoring_block = true; // Disables driver controls.
             printf("Distance %d\n", goal_distance.get_distance());
             if ((goal_distance.get_distance() > 1000) || (goal_distance.get_distance() == 0)){
@@ -141,6 +141,7 @@ void stack_action(){
                 printf("Done.\n");
             }
         }
+        pros::delay(10);
     }
 }
 
