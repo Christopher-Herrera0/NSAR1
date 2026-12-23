@@ -238,7 +238,7 @@ void old_left_match() {
 void proto_skills_auton() {
   wrist.tare_position();
  
-  chassis.pid_drive_set(-2_in, 127, false);
+  chassis.pid_drive_set(-4_in, 127, false);
   pros::delay(200);
   chassis.pid_drive_set(8_in, 127, false);
   pros::delay(400);
@@ -340,7 +340,7 @@ void proto_skills_auton() {
 
   lift.move_absolute(0, 127);
   pros::delay(800);
-  chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(18_in, DRIVE_SPEED, true);
   chassis.pid_wait();
   pros::delay(100);
   lift.move(0);
@@ -349,7 +349,7 @@ void proto_skills_auton() {
   chassis.pid_turn_set(2, TURN_SPEED);
   chassis.pid_wait();
 
-  drive_to_distance(&front_distance, 7.0, DRIVE_SPEED);
+  drive_to_distance(&front_distance, 6.5, DRIVE_SPEED);
 /*
   chassis.pid_drive_set(19_in, DRIVE_SPEED, true);
   chassis.pid_wait();
@@ -371,7 +371,7 @@ void proto_skills_auton() {
 
   pros::delay(1000);
 
-  drive_to_stop(&left_distance, 50.0, 50, true, 13.0, 2000, 0);
+  drive_to_stop(&left_distance, 50.0, 50, true, 13.0, 2000, -1.0);
 /*
   chassis.pid_drive_set(-8.5_in, DRIVE_SPEED, true);
   chassis.pid_wait();
@@ -413,7 +413,7 @@ void proto_skills_auton() {
 
   wrist.move_absolute(0, 127);
 
-  drive_to_distance(&front_distance, 7.0, DRIVE_SPEED);
+  drive_to_distance(&front_distance, 6.5, DRIVE_SPEED);
 /*
   chassis.pid_drive_set(11_in, DRIVE_SPEED, true);
   chassis.pid_wait();
@@ -433,13 +433,12 @@ void proto_skills_auton() {
 
   pros::delay(1000);
 
-  drive_to_stop(&left_distance, 50.0, 50, true, 13.0, 2000, 0);
+  drive_to_stop(&left_distance, 50.0, 50, true, 13.0, 2000, -1.0);
 /*
   chassis.pid_drive_set(-9.5_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 */
   wrist.move_absolute(1160, 127);
-
   chassis.pid_turn_set(-90, TURN_SPEED);
   chassis.pid_wait();
 
@@ -464,7 +463,7 @@ void proto_skills_auton() {
 
   lift.move_absolute(0, 127);
   pros::delay(800);
-  chassis.pid_drive_set(17_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(18_in, DRIVE_SPEED, true);
   chassis.pid_wait();
   pros::delay(300);
 
@@ -473,20 +472,35 @@ void proto_skills_auton() {
 
   wrist.move_absolute(0, 127);
 
+  drive_to_distance(&front_distance, 6.5, DRIVE_SPEED);
+/*
   chassis.pid_drive_set(13_in, DRIVE_SPEED, true);
   chassis.pid_wait();
+*/
+  intake.move(127);
+  claw.move(127);
+
+  pros::delay(2000);
+
+  intake.move(-127);
+  claw.move(-127);
+
+  pros::delay(100);
 
   intake.move(127);
   claw.move(127);
 
-  pros::delay(1500);
+  pros::delay(1000);
 
+  drive_to_stop(&left_distance, 50.0, 50, true, 13.0, 2000, 0);
+
+/*
   chassis.pid_drive_set(-8_in, DRIVE_SPEED, false);
   pros::delay(50);
 
   chassis.pid_drive_set(-15_in, DRIVE_SPEED, true);
   chassis.pid_wait();
-
+*/
   chassis.pid_turn_set(-90, TURN_SPEED);
   chassis.pid_wait();
 
