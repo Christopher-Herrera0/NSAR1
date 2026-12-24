@@ -4,6 +4,7 @@
 volatile bool cascade_resetting = false;
 volatile bool intake_jammed = false;
 volatile bool scoring_block = false;
+volatile bool input_block = false;
 
 void cascade_reset() {
     while (true) {
@@ -57,19 +58,18 @@ void stack_action(){
     int stackActionTimer = 0;
     //
 
-    while (true){
-        
+    while (true){        
         stackActionTimer++;
         if (stackActionTimer % 500 == 0){
             printf("Waiting for input. ");
             printf("Idle Distance: %d\n", goal_distance.get_distance());
         }
         if (master.get_digital_new_release(DIGITAL_DOWN)){
-            scoring_block = true; // Disables driver controls.
+            input_block = true; // Disables driver controls.
             printf("Distance %d\n", goal_distance.get_distance());
             if ((goal_distance.get_distance() > 1000) || (goal_distance.get_distance() == 0)){
                 master.rumble(".-."); // Tells driver that stack is not in range.
-                scoring_block = false; // Enables driver controls.
+                input_block = false; // Enables driver controls.
                 printf("Not close enough...\n");
             } else {
                 distanceTargetError = (goal_distance.get_distance() - approachDistance); // Used to automate the robot's ideal approach to stack.
@@ -137,7 +137,7 @@ void stack_action(){
                 }
                 
 
-                scoring_block = false; // Enable driver controls
+                input_block = false; // Enable driver controls
                 printf("Done.\n");
             }
         }
