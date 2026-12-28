@@ -202,7 +202,7 @@ void old_left_match() {
 
   chassis.pid_turn_set(0, TURN_SPEED);
   chassis.pid_wait();
-
+  /*
   wrist.move_absolute(1500, 127);
   pros::delay(100);
 
@@ -232,7 +232,7 @@ void old_left_match() {
 
   chassis.pid_drive_set(10_in, 127, false);
   chassis.pid_wait();
-
+  */
 }
 
 void proto_skills_auton() {
