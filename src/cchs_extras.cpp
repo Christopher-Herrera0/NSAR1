@@ -81,7 +81,7 @@ void stack_action(){
                 printf("Approaching...\n");
                 chassis.pid_drive_set((-1 * (distanceTargetError * mmInch)), 127, true, false); 
                 chassis.pid_wait();
-                
+                /*
                 // Raising lift...
                 printf("Raising...\n");
                 double bansheeReading = banshee_distance.get_distance(); // Gets current distance between banshee and stack
@@ -134,7 +134,7 @@ void stack_action(){
                 while (!(wrist.get_position() >= -10) && !(wrist.get_position() <= 10)){
                     pros::delay(10);
                 }
-                
+                */
                 input_block = false; // Enable driver controls
                 printf("Done.\n");
             }
