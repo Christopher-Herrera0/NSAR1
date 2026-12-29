@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "EZ-Template",
+    "project_name": "devrepo",
     "target": "v5",
     "templates": {
       "kernel": {
@@ -735,9 +735,10 @@
     },
     "upload_options": {
       "compress_bin": true,
-      "description": "roboticsisez.com",
+      "description": "chris's tinkering",
       "remote_name": "EZ-Template",
-      "slot": 6
+      "slot": 2,
+      "icon": "power"
     },
     "use_early_access": false
   }

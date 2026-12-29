@@ -48,14 +48,13 @@ void intake_antijam(){
 
 void stack_action(){
     // Constants
-    double scoringDistance = 400; // Ideal distance from goal to score in milimeters.
-    double wristLength = 400; // Distance of banshee edge furthest from wrist joint in milimeters
+    double scoringDistance = 90; // Ideal distance from goal to score in milimeters.
+    double wristLength = 175; // Distance of banshee edge furthest from wrist joint in milimeters
     double approachDistance = (scoringDistance + wristLength); // Distance the robot needs to be in order for lift to rise without hitting stack in milimeters.
-    double pincupHeight = 50; // Distance lift needs to raise to clear stack in revolutions.
-    //okapi::QLength castingDoubleMM = 1_mm; // Used for converting double into okapi units. Constant.
+    double pincupHeight = 360; // Distance lift needs to raise to clear stack in revolutions.
     double mmInch = 0.0392701;
-    double distanceTargetError = 0;
-    int stackActionTimer = 0;
+    double distanceTargetError = 0; // Grabbed from code
+    int stackActionTimer = 0; // Modified in code.
     //
 
     while (true){        
@@ -80,9 +79,9 @@ void stack_action(){
                 
                 // Approaching stack...
                 printf("Approaching...\n");
-                chassis.pid_drive_set((distanceTargetError * mmInch), 127); 
+                chassis.pid_drive_set((-1 * (distanceTargetError * mmInch)), 127, true, false); 
                 chassis.pid_wait();
-
+                
                 // Raising lift...
                 printf("Raising...\n");
                 double bansheeReading = banshee_distance.get_distance(); // Gets current distance between banshee and stack
@@ -100,7 +99,7 @@ void stack_action(){
                 }
 
                 // Getting pin-cup over stack...
-                chassis.pid_drive_set((wristLength * mmInch), 60);
+                chassis.pid_drive_set((-1 * (wristLength * mmInch)), 60, true, false);
                 chassis.pid_wait();
                 
                 // Scoring motion
@@ -122,7 +121,7 @@ void stack_action(){
                 }
                 claw.move(0); // Stop spinning
                 pros::delay(100); // Gives time to settle
-                chassis.pid_drive_set((-1 * (wristLength * mmInch)), 60); // Brings robot away from stack to lower lift
+                chassis.pid_drive_set((1 * (wristLength * mmInch)), 60, true, false); // Brings robot away from stack to lower lift
                 chassis.pid_wait();
 
                 // Cascade Reset Function Code
@@ -136,7 +135,6 @@ void stack_action(){
                     pros::delay(10);
                 }
                 
-
                 input_block = false; // Enable driver controls
                 printf("Done.\n");
             }
