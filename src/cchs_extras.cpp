@@ -3,7 +3,6 @@
 
 volatile bool cascade_resetting = false;
 volatile bool intake_jammed = false;
-volatile bool scoring_block = false;
 volatile bool input_block = false;
 
 void cascade_reset() {
@@ -46,20 +45,52 @@ void intake_antijam(){
     }
 }
 
+/**
+ * Things that usually need to be tuned here are the scoringDistance, wristLength, and pincupHeight. Everything else depends on those
+ * three variables and remain constant otherwise.
+ */
+//
 void stack_action(){
-    // Constants
-    double scoringDistance = 90; // Ideal distance from goal to score in milimeters.
-    double wristLength = 175; // Distance of banshee edge furthest from wrist joint in milimeters
-    // approachDistance is the distance the robot needs to be in order for lift to rise without hitting stack in milimeters.
-    double approachDistance = (scoringDistance + wristLength); 
-    double pincupHeight = 360; // Distance lift needs to raise to clear stack in revolutions.
-    double mmInch = 0.0392701;
-    double distanceTargetError = 0; // Grabbed from code
-    int stackActionTimer = 0; // Modified in code.
-    //
+    /**
+     * Constants
+     */
 
+    // Ideal distance from goal to score in milimeters
+    double scoringDistance = 90;
+
+    // Distance of banshee edge furthest from wrist joint in milimeters
+    double wristLength = 175;
+
+    // The distance the robot needs to be in order for lift to rise without hitting stack in milimeters.
+    double approachDistance = (scoringDistance + wristLength); 
+
+    // Distance lift needs to raise to clear stack once banshee_distance stops reading the stack, in revolutions.
+    double pincupHeight = 360;
+
+    // Conversion from mm to inch.
+    double mmInch = 0.0392701;
+
+    // Distance reading from goal_distance minus the approachDistance of the robot in milimeters.
+    double distanceTargetError;
+
+    // Timer from when code starts. Used to print current goal_distance reading in an interval. Since the while (true) loops every 10ms,
+    // every 100 increments represents 1 second.
+    int stackActionTimer = 0;
+
+    // Position in which wrist is perfectly horizontal in revolutions.
+    double horizWrist = 800;
+
+    // Distance from banshee_distance to the stack, set in code.
+    double bansheeReading = 0;
+    
+    // Current position of lift, set in code.
+    double currentPosition = 0;
+
+    /**
+     * Functions & code.
+     */
     while (true){        
-        stackActionTimer++; // Incrementer 
+        stackActionTimer++;
 
         // Prints current distance being read every 5 seconds.
         if (stackActionTimer % 500 == 0){
@@ -68,88 +99,59 @@ void stack_action(){
         }
 
         if (master.get_digital_new_release(DIGITAL_DOWN)){
-
+            /**
+             * First the function disables driver controls and checks if the distance reading from goal_distance is within the parameters 
+             * set up. In this case, it's 1000 milimeters. 
+             * 
+             * If the reading is greater than 1k milimeters, then the controller should rumble ". - ." to let the driver know it failed, 
+             * usually because the distance reading is too far away. 
+             * 
+             * 1k milimeters is to ensure the robot is reading a goal, and not some far off wall.
+             */
             input_block = true; // Disables driver controls.
-            printf("Distance %d\n", goal_distance.get_distance()); // For logging purposes.
-
+            printf("Distance %d\n", goal_distance.get_distance()); // Spits to terminal for logging purposes.
             if ((goal_distance.get_distance() > 1000) || (goal_distance.get_distance() == 0)){
-
+                
                 master.rumble(". - ."); // Tells driver that stack is not in range.
                 input_block = false; // Enables driver controls.
                 printf("Not close enough...\n");
 
             } else {
-                // goal_distance is the sensor behind the plastic aligners
-                // approachDistance is a constant, its the distance the sensor should be from the goal in order to score, plus the 
-                // length of the banshee claw so that the lift can raise the necessary height without hitting anything vertically.
-                distanceTargetError = (goal_distance.get_distance() - approachDistance);
-                wrist.move_absolute(800, 127); // This needs to get the claw to be perfectly horizontal in order to score.
 
-                // Loop to get the wrist within 10 revs of ideal horizontal scoring position.
-                if (!(wrist.get_position() >= 790) && !(wrist.get_position() <= 810)){
-                    pros::delay(10);
-                }
+                // Getting wrist horizontal
+                wrist.move_absolute(horizWrist, 127);
+                letFinish(wrist, horizWrist);
                 
                 // Approaching stack...
                 printf("Approaching...\n");
-
-                // distanceTargetError is a dynamic variable, its how far the sensor is reading the goal minus the distance the sensor
-                // needs to read to score. Multiplied by -1 because the robot moves backwards to score. mmInch is just the conversion 
-                // rate from mm to inches.
+                distanceTargetError = (goal_distance.get_distance() - approachDistance);
                 chassis.pid_drive_set((-1 * (distanceTargetError * mmInch)), 127, true, false); 
                 chassis.pid_wait();
                 
                 // Raising lift...
                 printf("Raising...\n");
-                double bansheeReading = banshee_distance.get_distance(); // Gets current distance between banshee sensor and stack
-                lift.move(127); // Reverse if necessary, not sure if pos or neg 127 makes lift go up.
-
-                while (!(banshee_distance.get_distance() >= bansheeReading - 10) && !(banshee_distance.get_distance() <= bansheeReading + 10)){
-                    // Idea here is to get a reading from the banshee sensor that indicates it has finally cleared the top of the stack.
-                    // As soon as the most recent reading is outside +/- 10mm of initial bansheeReading, loop breaks.
-                    // Until loop breaks, lift continues rising at 127 velocity.
-                    pros::delay(10);
-                }
-
+                bansheeReading = banshee_distance.get_distance(); 
+                lift.move(127); 
+                waitUntil(banshee_distance, bansheeReading);
                 lift.move(0); 
-                double currentPosition = lift.get_position();
-                // pincupHeight is the additional height the lift needs to go once it clears the stack in order to place the pincup on top.
-                lift.move_relative(pincupHeight, 127); // Raises lift to clear stack
-
-                while (!(lift.get_position() >= currentPosition - 10) && !(lift.get_position() <= currentPosition + 10)){
-                    // Loops to get lift into acceptable parameters...
-                    pros::delay(10);
-                }
+                lift.move_relative(pincupHeight, 127);
+                letFinish(lift, (lift.get_position() + pincupHeight));
 
                 // Getting pin-cup over stack...
-                // Moves the robot a little more backwards by the length of the banshee in order to get over the stack.
                 chassis.pid_drive_set((-1 * (wristLength * mmInch)), 60, true, false);
                 chassis.pid_wait();
                 
                 // Scoring motion
                 printf("Scoring...\n");
-                // Lowers the lift in order to place the cup on to the stack.
                 lift.move_relative((-1 * pincupHeight), 127);
-
-                while (!(lift.get_position() >= (-1 * pincupHeight) - 10) && !(lift.get_position() <= (-1 * pincupHeight) + 10)){
-                    pros::delay(10);
-                }
-
+                letFinish(lift, (-1 * pincupHeight));
                 pros::delay(100); // Gives time to settle
                 claw.move(-127); // Spit out pincup
                 wrist.move_absolute(2000, 127); // Raises banshee to clear stacked pincup.
-
-                while (!(wrist.get_position() >= 1990) && !(wrist.get_position() <= 2010)){
-                    pros::delay(10);
-                }
-
-                currentPosition = lift.get_position(); // Checks the current position of the lift in order to know how much it needs to lift up by.
-                lift.move_relative(pincupHeight, 127); // Raises lift to clear stack.
-
-                while(!(lift.get_position() >= (currentPosition + pincupHeight) - 10) && !(lift.get_position() <= (currentPosition+ pincupHeight) + 10)){
-                    pros::delay(10);
-                }
-
+                letFinish(wrist, 2000);
+                currentPosition = lift.get_position(); // Checks the current position of the lift
+                lift.move_absolute((currentPosition + pincupHeight), 127); // Raises lift to clear stack.
+                letFinish(lift, (currentPosition + pincupHeight));
                 claw.move(0); // Stop spinning
                 pros::delay(100); // Gives time to settle
                 chassis.pid_drive_set((1 * (wristLength * mmInch)), 60, true, false); // Brings robot away from stack to lower lift
@@ -158,17 +160,9 @@ void stack_action(){
                 // Cascade Reset Function Code
                 printf("Reseting Cascade...\n");
                 lift.move_absolute(0, 127);
-
-                while (!(lift.get_position() >= -10) && !(lift.get_position() <= 10)){
-                    pros::delay(10);
-                }
-
+                letFinish(lift, 0);
                 wrist.move_absolute(0, 70);
-
-                while (!(wrist.get_position() >= -10) && !(wrist.get_position() <= 10)){
-                    pros::delay(10);
-                }
-                
+                letFinish(wrist, 0);   
                 input_block = false; // Enable driver controls
                 printf("Done.\n");
             }
@@ -227,4 +221,22 @@ void diagnostics_logs(){
         Distance sensor readings
         Motor current
     */
+}
+
+void letFinish(pros::Motor &p_motor, double p_target){
+    while (p_motor.get_position() >= (p_target - 10) && (p_motor.get_position() <= (p_target + 10))){
+        pros::delay(2);
+    }
+}
+
+void letFinish(pros::MotorGroup &p_motorgroup, double p_target){
+    while (p_motorgroup.get_position() >= (p_target - 10) && (p_motorgroup.get_position() <= (p_target + 10))){
+        pros::delay(2);
+    }
+}
+
+void waitUntil(pros::Distance &p_distance, double p_target){
+    while ((p_distance.get_distance() >= p_target - 10) && (p_distance.get_distance() <= p_target + 10)){
+        pros::delay(10);
+    }
 }
