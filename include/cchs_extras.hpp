@@ -39,17 +39,17 @@ extern volatile bool intake_jammed;
 extern volatile bool input_block;
 
 /**
- * WORK IN PROGRESS, NOT FINISHED.
  * Chris's attempt at Distance Sensor Resets.
  * Takes in 2 distance sensors, and the 2 target distances each of them should be reading.
+ * \note WORK IN PROGRESS, NOT FINISHED.
  */
 int distanceCheck(pros::Distance distance_sensor1, pros::Distance distance_sensor2, 
                         okapi::QLength targetDistance1, okapi::QLength targetDistance2);
 
 /**
- * \note WORK IN PROGRESS, NOT FINISHED.
  * Task that logs a multitude of motor and sensor data for later review.
  * Intended to help identify issues across the robot, such as bad motors or throttling which may be holding back the autonomous.
+ * \note WORK IN PROGRESS, NOT FINISHED.
  */
 void diagnostics_logs();
 

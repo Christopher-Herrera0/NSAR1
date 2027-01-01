@@ -111,7 +111,7 @@ void stack_action(){
             input_block = true; // Disables driver controls.
             printf("Distance %d\n", goal_distance.get_distance()); // Spits to terminal for logging purposes.
             if ((goal_distance.get_distance() > 1000) || (goal_distance.get_distance() == 0)){
-                
+
                 master.rumble(". - ."); // Tells driver that stack is not in range.
                 input_block = false; // Enables driver controls.
                 printf("Not close enough...\n");
@@ -212,15 +212,16 @@ int distanceCheck(pros::Distance distance_sensor1, pros::Distance distance_senso
 }
 
 void diagnostics_logs(){
-    /*
-    What is being checked for:
-        Motor heat
-        Motor efficiency
-        Motor velocity
-        IMU heading
-        Distance sensor readings
-        Motor current
-    */
+    /**
+     * Info Bools
+     */
+    bool showMotorHeat = false;
+    bool showMotorEfficiency = false;
+    bool showMotorVelocity = false;
+    bool showMotorCurrent = false;
+    bool showHeading = false;
+    bool showDistances = false;
+    bool showOdomPos = false;
 }
 
 void letFinish(pros::Motor &p_motor, double p_target){
