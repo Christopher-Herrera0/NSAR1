@@ -71,4 +71,26 @@ void letFinish(pros::MotorGroup &p_motorgroup, double p_target);
  */
 void waitUntil(pros::Distance &p_distance, double p_target);
 
+/**
+ * Initial front_distance sensor reading, meant for the initialize function in main.cpp.
+ */
+extern double initialFront();
+
+/**
+ * Initial back_distance sensor reading, meant for the initialize function in main.cpp.
+ */
+extern double initialBack();
+
+/**
+ * Initial left_distance sensor reading, meant for the initialize function in main.cpp.
+ */
+extern double initialLeft();
+
+/**
+ * Initial right_distance sensor reading, meant for the initialize function in main.cpp.
+ */
+extern double initialRight();
+
+double initialReading(pros::Distance &p_distance);
+
 void distanceSensorReset();

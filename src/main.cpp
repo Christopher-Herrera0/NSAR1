@@ -42,6 +42,11 @@ void initialize() {
   lift.set_zero_position_all(0);
   wrist.set_zero_position(0);
 
+  double initialFront = initialReading(front_distance);
+  double initialBack = initialReading(back_distance);
+  double initialLeft = initialReading(left_distance);
+  double initialRight = initialReading(right_distance);
+
   pros::Task brain_log_task(brain_log, TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "Distance Task");
   pros::Task cascade_reset_task(cascade_reset, TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "Cascade Reset Task");
   pros::Task stack_action_task(stack_action, TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "Stack Action Task");

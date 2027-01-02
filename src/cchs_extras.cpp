@@ -242,6 +242,26 @@ void waitUntil(pros::Distance &p_distance, double p_target){
     }
 }
 
+double initialReading(pros::Distance &p_distance){
+    double p_total = 0;
+    double reading = 0;
+    double timeout = 0;
+    for (int i = 0; i < 4; i++){
+        reading = p_distance.get_distance();
+        while (reading == 9999){
+            pros::delay(2);
+            reading = p_distance.get_distance();
+            timeout++;
+            if (timeout > 4){
+                return 9999;
+            }
+        }
+        p_total += reading;
+    }
+    p_total = (p_total / 5);
+    return p_total;
+}
+
 void distanceSensorReset(){
     /**
      * Sensor Offsets
@@ -282,11 +302,43 @@ void distanceSensorReset(){
     int incL = 0;
     int incR = 0;
 
+    double mmInch = 0.0392701;
+
     while (incF < 2){
         p_front += front_distance.get_distance();
         incF++;
     }
-    p_front = (p_front / incF);
+    p_front = (p_front / incF) * mmInch;
+    incF = 0;
+
+    while (incB < 2){
+        p_back += back_distance.get_distance();
+        incB++;
+    }
+    p_back = (p_back / incB) * mmInch;
+    incB = 0;
+
+    while (incL < 2){
+        p_left += left_distance.get_distance();
+        incL++;
+    }
+    p_left = (p_left / incL) * mmInch;
+    incL = 0;
+
+    while (incR < 2){
+        p_right += right_distance.get_distance();
+        incR++;
+    }
+    p_right = (p_right / incR) * mmInch;
+    incR = 0;
+
+    /**
+     * Working on the X axis first. 
+     * >> First you gotta grab your heading
+     * At whatever position, ideally: (odom_x == ((currentReading - offsetReading) * mmInch))
+     * If that is false, you need to grab your current heading to figure out what distance sensors to check.
+     * 
+     */
 
 
 
