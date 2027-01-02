@@ -70,3 +70,5 @@ void letFinish(pros::MotorGroup &p_motorgroup, double p_target);
  * While loop wrapper, waits until distance reads a target outside the upper and lower intervals.
  */
 void waitUntil(pros::Distance &p_distance, double p_target);
+
+void distanceSensorReset();

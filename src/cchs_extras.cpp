@@ -241,3 +241,53 @@ void waitUntil(pros::Distance &p_distance, double p_target){
         pros::delay(10);
     }
 }
+
+void distanceSensorReset(){
+    /**
+     * Sensor Offsets
+     * Distance from the sensor to the frame of the robot. Measured by placing robot against the wall and seeing sensor reading.
+     */
+
+    double i_front = 0;
+    double i_back = 0;
+    double i_left = 0;
+    double i_right = 0;
+
+    /**
+     * Odometry Coordinates
+     * These are the coordinates the code thinks the robot's at.
+     * chassis.odom_pose_get(); returns 3 doubles: (x, y, theta)
+     */
+
+    double odom_x = chassis.odom_x_get();
+    double odom_y = chassis.odom_y_get();
+    double odom_theta = chassis.odom_theta_get();
+
+    /**
+     * Sensor Readings
+     * Readings will be grabbed more than once and avg'd out to avoid weird readings.
+     */
+
+    double p_front;
+    double p_back;
+    double p_left;
+    double p_right;
+
+    /**
+     * Incrementers for the loops to get avg's.
+     */
+
+    int incF = 0;
+    int incB = 0;
+    int incL = 0;
+    int incR = 0;
+
+    while (incF < 2){
+        p_front += front_distance.get_distance();
+        incF++;
+    }
+    p_front = (p_front / incF);
+
+
+
+}
